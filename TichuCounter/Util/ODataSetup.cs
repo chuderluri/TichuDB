@@ -1,0 +1,25 @@
+using Microsoft.AspNetCore.OData;
+using Microsoft.OData.ModelBuilder;
+using TichuCounter.Model.Entity;
+
+namespace TichuCounter.Util;
+
+public static class ODataSetup
+{
+    public static Action<ODataOptions> Action()
+    {
+        var odataBuilder = new ODataConventionModelBuilder();
+
+        odataBuilder.EntitySet<GameEntity>(TichuCounterConstant.Game);
+
+        odataBuilder.EnableLowerCamelCase();
+
+        var edmModel = odataBuilder.GetEdmModel();
+
+        return (ODataOptions options) =>
+        {
+            options.TimeZone = TimeZoneInfo.Utc;
+            options.Select().Filter().Count().OrderBy().Expand().SetMaxTop(100).AddRouteComponents(TichuCounterConstant.OData, edmModel);
+        };
+    }
+}

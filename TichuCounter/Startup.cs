@@ -1,7 +1,10 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using TichuCounter.Util;
 
 namespace TichuCounter;
@@ -19,13 +22,37 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
+        // Controllers
+        services.AddControllers()
+            .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+            .AddOData(ODataSetup.Action());
+
         // Data
-        CommonStartupHelpers.ConfigureDatabase(services, _configuration);
+        if (_environment.IsDevelopment() || _environment.IsStaging() || _environment.IsProduction())
+        {
+            CommonStartupHelpers.ConfigureDatabase(services, _configuration);
+        }
 
         // Util
         services.AddScoped<IAuditNameProvider, AuditNameProvider>();
         services.AddSingleton(TimeProvider.System);
     }
 
-    public void Configure(IApplicationBuilder app, IWebHostEnvironment env) { }
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
+        app.UseRouting();
+
+        if (_environment.IsDevelopment())
+        {
+            app.UseDeveloperExceptionPage();
+            app.UseODataRouteDebug();
+        }
+
+        app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapGet("/", () => "Tichu Counter");
+                endpoints.MapControllers();
+            }
+        );
+    }
 }
