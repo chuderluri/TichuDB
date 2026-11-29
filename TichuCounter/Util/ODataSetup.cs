@@ -11,6 +11,7 @@ public static class ODataSetup
         var odataBuilder = new ODataConventionModelBuilder();
 
         odataBuilder.EntitySet<GameEntity>(TichuCounterConstant.Game);
+        odataBuilder.EntitySet<RoundEntity>(TichuCounterConstant.Round);
 
         odataBuilder.EnableLowerCamelCase();
 

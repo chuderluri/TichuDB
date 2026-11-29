@@ -16,7 +16,7 @@ public class GameODataControllerTest
     {
         var dbContext = TestingWebApplicationFactory.CreateInstance(SharedDbName).GetDbContext();
         await dbContext.AddRangeAsync(
-            Enumerable.Range(0, DbEntriesCount).Select(index => TestModelFactory.CreateEntity<GameEntity>(x =>
+            Enumerable.Range(0, DbEntriesCount).Select(index => TestModelFactory.Create<GameEntity>(x =>
                     {
                         x.Name = $"Name-{index}";
                         x.Rounds = [];

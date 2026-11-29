@@ -20,15 +20,6 @@ public static class TestModelFactory
         AutoFixture.Customize<DateTimeOffset>(c => c.FromFactory<DateTime>(dt => new DateTimeOffset(dt, TimeSpan.Zero)));
     }
 
-    public static T CreateEntity<T>(Action<T>? initAction = null) where T : BaseEntity
-    {
-        var result = AutoFixture.Create<T>();
-        result.Id = Guid.NewGuid();
-
-        initAction?.Invoke(result);
-        return result;
-    }
-
     public static T Create<T>(Action<T>? initAction = null)
     {
         var result = AutoFixture.Create<T>();
