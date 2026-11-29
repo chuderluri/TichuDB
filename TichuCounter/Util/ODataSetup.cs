@@ -14,12 +14,13 @@ public static class ODataSetup
         odataBuilder.EntitySet<RoundEntity>(TichuCounterConstant.Round);
         odataBuilder.EntitySet<SeatEntity>(TichuCounterConstant.Seat);
         odataBuilder.EntitySet<PlayerEntity>(TichuCounterConstant.Player);
+        odataBuilder.EntitySet<GroupEntity>(TichuCounterConstant.Group);
 
         odataBuilder.EnableLowerCamelCase();
 
         var edmModel = odataBuilder.GetEdmModel();
 
-        return (ODataOptions options) =>
+        return options =>
         {
             options.TimeZone = TimeZoneInfo.Utc;
             options.Select().Filter().Count().OrderBy().Expand().SetMaxTop(100).AddRouteComponents(TichuCounterConstant.OData, edmModel);

@@ -44,8 +44,8 @@ public class GameODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataGame}/$count");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
         Assert.That(responseBody, Is.Not.Null);
         Assert.That(responseBody, Is.EqualTo(DbEntriesCount.ToString()));
     }
@@ -65,8 +65,8 @@ public class GameODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataGame}{query}");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
 
         var jsonNode = JsonNode.Parse(responseBody);
         Assert.That(jsonNode, Is.Not.Null);
@@ -90,8 +90,8 @@ public class GameODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataGame}?$count=true&$orderBy=id");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
 
         var jsonNode = JsonNode.Parse(responseBody);
         Assert.That(jsonNode, Is.Not.Null);

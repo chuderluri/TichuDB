@@ -49,8 +49,8 @@ public class RoundODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataRound}/$count");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
         Assert.That(responseBody, Is.Not.Null);
         Assert.That(responseBody, Is.EqualTo(DbEntriesCount.ToString()));
     }
@@ -70,8 +70,8 @@ public class RoundODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataRound}{query}");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
 
         var jsonNode = JsonNode.Parse(responseBody);
         Assert.That(jsonNode, Is.Not.Null);
@@ -95,8 +95,8 @@ public class RoundODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataRound}?$count=true&$orderBy=id");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
 
         var jsonNode = JsonNode.Parse(responseBody);
         Assert.That(jsonNode, Is.Not.Null);

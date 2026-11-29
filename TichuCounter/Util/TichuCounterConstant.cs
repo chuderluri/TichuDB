@@ -15,4 +15,7 @@ public static class TichuCounterConstant
 
     public const string Player = "player";
     public const string ODataPlayer = $"{OData}/{Player}";
+
+    public const string Group = "group";
+    public const string ODataGroup = $"{OData}/{Group}";
 }

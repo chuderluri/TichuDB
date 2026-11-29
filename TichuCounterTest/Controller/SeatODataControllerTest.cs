@@ -47,8 +47,8 @@ public class SeatODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataSeat}/$count");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
         Assert.That(responseBody, Is.Not.Null);
         Assert.That(responseBody, Is.EqualTo(DbEntriesCount.ToString()));
     }
@@ -68,8 +68,8 @@ public class SeatODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataSeat}{query}");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
 
         var jsonNode = JsonNode.Parse(responseBody);
         Assert.That(jsonNode, Is.Not.Null);
@@ -93,8 +93,8 @@ public class SeatODataControllerTest
         var response = await httpClient.GetAsync($"{TichuCounterConstant.ODataSeat}?$count=true&$orderBy=id");
 
         // Assert
-        response.EnsureSuccessStatusCode();
         var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
 
         var jsonNode = JsonNode.Parse(responseBody);
         Assert.That(jsonNode, Is.Not.Null);
