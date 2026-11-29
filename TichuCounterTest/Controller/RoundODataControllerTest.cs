@@ -86,7 +86,7 @@ public class RoundODataControllerTest
     }
 
     [Test]
-    public async Task Get()
+    public async Task GetCheckFirst()
     {
         // Arrange
         var httpClient = TestingWebApplicationFactory.CreateInstance(SharedDbName).CreateClient();
@@ -124,13 +124,17 @@ public class RoundODataControllerTest
             Assert.That(first["updatedBy"]?.GetValue<string>(), Is.EqualTo(firstEntity.UpdatedBy));
             Assert.That(first["rowVersion"]?.GetValue<int>(), Is.EqualTo(firstEntity.RowVersion));
 
-            // Assert.That(first["name"]?.GetValue<string>(), Is.EqualTo(firstEntity.Name));
-            // Assert.That(first["pointTarget"]?.GetValue<int>(), Is.EqualTo(firstEntity.PointTarget));
-            // Assert.That(first["isFinished"]?.GetValue<bool>(), Is.EqualTo(firstEntity.IsFinished));
-            // Assert.That(first["startedAt"]?.GetValue<string>(), Does.Match(TestUtil.TestUtil.ExpectedODataDateTimeFormat));
-            // Assert.That(first["startedAt"]?.GetValue<DateTimeOffset>(), Is.EqualTo(firstEntity.StartedAt));
-            // Assert.That(first["finishedAt"]?.GetValue<string>(), Does.Match(TestUtil.TestUtil.ExpectedODataDateTimeFormat));
-            // Assert.That(first["finishedAt"]?.GetValue<DateTimeOffset>(), Is.EqualTo(firstEntity.FinishedAt));
+            Assert.That(first["roundNumber"]?.GetValue<int>(), Is.EqualTo(firstEntity.RoundNumber));
+            Assert.That(first["doubleWinResult"]?.GetValue<string>(), Is.EqualTo(firstEntity.DoubleWinResult.ToString()));
+            Assert.That(first["pointsTeamA"]?.GetValue<int>(), Is.EqualTo(firstEntity.PointsTeamA));
+            Assert.That(first["pointsTeamB"]?.GetValue<int>(), Is.EqualTo(firstEntity.PointsTeamB));
+            Assert.That(first["timestamp"]?.GetValue<string>(), Does.Match(TestUtil.TestUtil.ExpectedODataDateTimeFormat));
+            Assert.That(first["timestamp"]?.GetValue<DateTimeOffset>(), Is.EqualTo(firstEntity.Timestamp));
+            Assert.That(first["gameId"]?.GetValue<Guid>(), Is.EqualTo(firstEntity.GameId));
+            Assert.That(first["teamASeat1Id"]?.GetValue<Guid>(), Is.EqualTo(firstEntity.TeamASeat1Id));
+            Assert.That(first["teamASeat2Id"]?.GetValue<Guid>(), Is.EqualTo(firstEntity.TeamASeat2Id));
+            Assert.That(first["teamBSeat1Id"]?.GetValue<Guid>(), Is.EqualTo(firstEntity.TeamBSeat1Id));
+            Assert.That(first["teamBSeat2Id"]?.GetValue<Guid>(), Is.EqualTo(firstEntity.TeamBSeat2Id));
         }
     }
 }

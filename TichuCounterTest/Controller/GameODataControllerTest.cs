@@ -81,7 +81,7 @@ public class GameODataControllerTest
     }
 
     [Test]
-    public async Task Get()
+    public async Task GetCheckFirst()
     {
         // Arrange
         var httpClient = TestingWebApplicationFactory.CreateInstance(SharedDbName).CreateClient();

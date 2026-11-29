@@ -9,4 +9,8 @@ public static class TichuCounterConstant
 
     public const string Round = "round";
     public const string ODataRound = $"{OData}/{Round}";
+
+    public const string Seat = "seat";
+    public const string ODataSeat = $"{OData}/{Seat}";
+
 }
