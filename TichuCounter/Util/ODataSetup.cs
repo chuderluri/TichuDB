@@ -13,6 +13,7 @@ public static class ODataSetup
         odataBuilder.EntitySet<GameEntity>(TichuCounterConstant.Game);
         odataBuilder.EntitySet<RoundEntity>(TichuCounterConstant.Round);
         odataBuilder.EntitySet<SeatEntity>(TichuCounterConstant.Seat);
+        odataBuilder.EntitySet<PlayerEntity>(TichuCounterConstant.Player);
 
         odataBuilder.EnableLowerCamelCase();
 

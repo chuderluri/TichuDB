@@ -13,4 +13,6 @@ public static class TichuCounterConstant
     public const string Seat = "seat";
     public const string ODataSeat = $"{OData}/{Seat}";
 
+    public const string Player = "player";
+    public const string ODataPlayer = $"{OData}/{Player}";
 }
