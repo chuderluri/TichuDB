@@ -20,6 +20,7 @@ public class GameODataControllerTest
                     {
                         x.Name = $"Name-{index}";
                         x.Rounds = [];
+                        x.Group = null;
                     }
                 )
             )
@@ -126,6 +127,7 @@ public class GameODataControllerTest
             Assert.That(first["startedAt"]?.GetValue<DateTimeOffset>(), Is.EqualTo(firstEntity.StartedAt));
             Assert.That(first["finishedAt"]?.GetValue<string>(), Does.Match(TestUtil.TestUtil.ExpectedODataDateTimeFormat));
             Assert.That(first["finishedAt"]?.GetValue<DateTimeOffset>(), Is.EqualTo(firstEntity.FinishedAt));
+            Assert.That(first["groupId"]?.GetValue<string>(), Is.EqualTo(firstEntity.GroupId?.ToString()));
         }
     }
 }

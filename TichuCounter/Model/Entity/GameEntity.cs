@@ -23,4 +23,10 @@ public class GameEntity : BaseEntity
     public DateTimeOffset? FinishedAt { get; set; }
 
     public List<RoundEntity>? Rounds { get; set; }
+
+    [Column("group_id")]
+    public Guid? GroupId { get; set; }
+
+    [ForeignKey(nameof(GroupId))]
+    public GroupEntity? Group { get; set; }
 }

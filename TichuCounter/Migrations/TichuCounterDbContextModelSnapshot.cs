@@ -16,7 +16,7 @@ partial class TichuCounterDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125212955_AddGroupTable";
+    public override string LastMigrationId => "20261214195928_AddGroupToGame";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -46,6 +46,10 @@ partial class TichuCounterDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("FinishedAt")
                     .HasColumnType("datetime")
                     .HasColumnName("finished_at");
+
+                b.Property<Guid?>("GroupId")
+                    .HasColumnType("char(36)")
+                    .HasColumnName("group_id");
 
                 b.Property<bool>("IsFinished")
                     .HasColumnType("tinyint(1)")
@@ -81,6 +85,8 @@ partial class TichuCounterDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("updated_by");
 
                 b.HasKey("Id");
+
+                b.HasIndex("GroupId");
 
                 b.ToTable("game");
             });
@@ -349,6 +355,15 @@ partial class TichuCounterDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PlayerId");
 
                 b.ToTable("seat");
+            });
+
+        modelBuilder.Entity("TichuCounter.Model.Entity.GameEntity", b =>
+            {
+                b.HasOne("TichuCounter.Model.Entity.GroupEntity", "Group")
+                    .WithMany()
+                    .HasForeignKey("GroupId");
+
+                b.Navigation("Group");
             });
 
         modelBuilder.Entity("TichuCounter.Model.Entity.PlayerInGroupEntity", b =>
