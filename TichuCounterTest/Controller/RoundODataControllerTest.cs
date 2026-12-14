@@ -25,6 +25,7 @@ public class RoundODataControllerTest
                         x.TeamASeat2 = null;
                         x.TeamBSeat1 = null;
                         x.TeamBSeat2 = null;
+                        x.GameEntity?.Group = null;
                     }
                 )
             )
