@@ -1,0 +1,39 @@
+using TichuCounter.Data;
+using TichuCounter.Model.Dto;
+using TichuCounter.Model.Entity;
+using TichuCounter.Model.Mapper;
+
+namespace TichuCounter.Service;
+
+public class PlayerService
+{
+    private readonly TichuCounterDbContext _dbContext;
+
+    public PlayerService(TichuCounterDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+    public async Task<PlayerDto?> GetById(Guid id)
+    {
+        var player = await _dbContext.Players.FindAsync(id);
+        return player is null ? null : ObjectMapper.ToPlayerDto(player);
+    }
+
+    public async Task<PlayerDto> AddOrUpdate(PlayerAddOrUpdateDto dto)
+    {
+        var player = await _dbContext.Players.FindAsync(dto.Id);
+        if (player is null)
+        {
+            player = ObjectMapper.ToPlayerEntity(dto);
+            await _dbContext.Players.AddAsync(player);
+        }
+        else
+        {
+            player.Name = dto.Name;
+        }
+
+        await _dbContext.SaveChangesAsync();
+        return ObjectMapper.ToPlayerDto(player);
+    }
+}

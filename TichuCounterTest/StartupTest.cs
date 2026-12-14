@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TichuCounter;
 using TichuCounter.Data;
+using TichuCounter.Service;
 
 namespace TichuCounterTest;
 
@@ -56,6 +57,7 @@ public class StartupTest
     private static IEnumerable<Type> GetDynamicResolvedTypes()
     {
         yield return typeof(TichuCounterDbContext);
+        yield return typeof(PlayerService);
 
         // yield return typeof(HealthCheckService);
 

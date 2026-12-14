@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using TichuCounter.Service;
 using TichuCounter.Util;
 
 namespace TichuCounter;
@@ -36,6 +37,9 @@ public class Startup
         // Util
         services.AddScoped<IAuditNameProvider, AuditNameProvider>();
         services.AddSingleton(TimeProvider.System);
+
+        // Services
+        services.AddScoped<PlayerService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
