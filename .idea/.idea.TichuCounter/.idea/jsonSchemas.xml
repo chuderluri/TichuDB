@@ -17,6 +17,9 @@
                   <Item>
                     <option name="path" value="TichuDb/appsettings.json" />
                   </Item>
+                  <Item>
+                    <option name="path" value="TichuCounter/appsettings.Development.json" />
+                  </Item>
                 </list>
               </option>
             </SchemaInfo>
