@@ -14,7 +14,7 @@ public class PlayerService
         _dbContext = dbContext;
     }
 
-    public async Task<PlayerDto?> GetById(Guid id)
+    public async Task<PlayerDto> GetById(Guid id)
     {
         var player = await _dbContext.Players.FindAsync(id) ?? throw ErrorResponseException.NotFound(id, "Player");
         return ObjectMapper.ToPlayerDto(player);
