@@ -1,6 +1,5 @@
 using AutoFixture;
 using AutoFixture.AutoMoq;
-using TichuCounter.Model.Entity;
 
 namespace TichuCounterTest.TestUtil;
 
