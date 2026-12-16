@@ -1,6 +1,6 @@
 using TichuCounter.Data;
+using TichuCounter.Model;
 using TichuCounter.Model.Dto;
-using TichuCounter.Model.Entity;
 using TichuCounter.Model.Mapper;
 
 namespace TichuCounter.Service;
@@ -16,8 +16,8 @@ public class PlayerService
 
     public async Task<PlayerDto?> GetById(Guid id)
     {
-        var player = await _dbContext.Players.FindAsync(id);
-        return player is null ? null : ObjectMapper.ToPlayerDto(player);
+        var player = await _dbContext.Players.FindAsync(id) ?? throw ErrorResponseException.NotFound(id, "Player");
+        return ObjectMapper.ToPlayerDto(player);
     }
 
     public async Task<PlayerDto> AddOrUpdate(PlayerAddOrUpdateDto dto)

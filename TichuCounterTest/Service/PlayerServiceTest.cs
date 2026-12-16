@@ -45,7 +45,7 @@ public class PlayerServiceTest
 
         // Act
         // Assert
-        var ex = await Assert.ThrowsAsync<ErrorResponseException>(() => service.GetById(Guid.NewGuid());
+        var ex = await Assert.ThrowsAsync<ErrorResponseException>(() => service.GetById(Guid.NewGuid()));
         Assert.That(ex, Is.Not.Null);
         Assert.That(ex.Title, Is.EqualTo("Not Found"));
     }
