@@ -39,7 +39,7 @@ public class Startup
         services.AddSingleton(TimeProvider.System);
 
         // Services
-        services.AddScoped<PlayerService>();
+        services.AddScoped<IPlayerService, PlayerService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

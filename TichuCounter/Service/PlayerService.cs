@@ -5,7 +5,7 @@ using TichuCounter.Model.Mapper;
 
 namespace TichuCounter.Service;
 
-public class PlayerService
+public class PlayerService : IPlayerService
 {
     private readonly TichuCounterDbContext _dbContext;
 
