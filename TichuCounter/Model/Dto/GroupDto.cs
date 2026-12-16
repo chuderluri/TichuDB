@@ -1,5 +1,3 @@
-using System.Collections.Immutable;
-
 namespace TichuCounter.Model.Dto;
 
 public record GroupDto : GroupAddOrUpdateDto
