@@ -1,3 +1,4 @@
+using AwesomeAssertions;
 using TichuCounter.Data;
 using TichuCounter.Model;
 using TichuCounter.Model.Dto;
@@ -29,12 +30,8 @@ public class PlayerServiceTest
 
         // Assert
         Assert.That(result, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(result!.Id, Is.EqualTo(player.Id));
-            Assert.That(result.Name, Is.EqualTo(player.Name));
-            Assert.That(result.RowVersion, Is.EqualTo(player.RowVersion));
-        }
+        result.Should().BeEquivalentTo(player, cfg => cfg.Excluding(x => x.PlayerInGroups));
+        player.Should().BeEquivalentTo(result);
     }
 
     [Test]

@@ -1,0 +1,108 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using AutoFixture;
+using TichuCounter.Model.Entity;
+using TichuCounter.Util;
+using TichuCounterTest.TestUtil;
+using static TichuCounterTest.TestUtil.TestUtil;
+
+namespace TichuCounterTest.Controller;
+
+[TestFixture]
+[Parallelizable(ParallelScope.All)]
+public class PlayerControllerTest
+{
+    [Test]
+    public async Task GetById_ReturnsPlayer_WhenItExists()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var player = TestModelFactory.AutoFixture.Build<PlayerEntity>()
+            .With(p => p.PlayerInGroups, [])
+            .Create();
+        await factory.GetDbContext().Players.AddAsync(player);
+        await factory.GetDbContext().SaveChangesAsync();
+        var httpClient = factory.CreateClient();
+
+        // Act
+        var response = await httpClient.GetAsync($"{TichuCounterConstant.Player}/{player.Id}");
+
+        // Assert
+        var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
+        var jsonNode = JsonNode.Parse(responseBody);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(jsonNode?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Id));
+            Assert.That(jsonNode?["created"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["created"]?.GetValue<DateTimeOffset>(), Is.EqualTo(player.Created));
+            Assert.That(jsonNode?["createdBy"]?.GetValue<string>(), Is.EqualTo(player.CreatedBy));
+            Assert.That(jsonNode?["updated"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["updated"]?.GetValue<DateTimeOffset>(), Is.EqualTo(player.Updated));
+            Assert.That(jsonNode?["updatedBy"]?.GetValue<string>(), Is.EqualTo(player.UpdatedBy));
+            Assert.That(jsonNode?["rowVersion"]?.GetValue<int>(), Is.EqualTo(player.RowVersion));
+            Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo(player.Name));
+            Assert.That(jsonNode?["groups"]?.GetValueKind(), Is.EqualTo(JsonValueKind.Array));
+            Assert.That(jsonNode?["groups"]?.AsArray(), Has.Count.EqualTo(3));
+            Assert.That(jsonNode?["groups"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![0].Id));
+            Assert.That(jsonNode?["groups"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![0].Name));
+        }
+    }
+
+    [Test]
+    public async Task AddOrUpdate_CreatesPlayer_WhenItDoesNotExist()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var httpClient = factory.CreateClient();
+        var id = Guid.NewGuid();
+
+        // Act
+        var response = await httpClient.PostAsync(
+            TichuCounterConstant.Player,
+            CreateJsonContent($$"""{"id":"{{id}}","name":"New Player"}""")
+        );
+
+        // Assert
+        var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
+        var jsonNode = JsonNode.Parse(responseBody);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(jsonNode?["id"]?.GetValue<Guid>(), Is.EqualTo(id));
+            Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo("New Player"));
+            Assert.That(await factory.GetDbContext().Players.FindAsync(id), Is.Not.Null);
+        }
+    }
+
+    [Test]
+    public async Task AddOrUpdate_UpdatesPlayer_WhenItExists()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Old Name" };
+        await factory.GetDbContext().Players.AddAsync(player);
+        await factory.GetDbContext().SaveChangesAsync();
+        var httpClient = factory.CreateClient();
+
+        // Act
+        var response = await httpClient.PostAsync(
+            TichuCounterConstant.Player,
+            CreateJsonContent($$"""{"id":"{{player.Id}}","name":"Updated Name"}""")
+        );
+
+        // Assert
+        var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotThrow(() => response.EnsureSuccessStatusCode(), responseBody);
+        var jsonNode = JsonNode.Parse(responseBody);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(jsonNode?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Id));
+            Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo("Updated Name"));
+        }
+
+        var dbContext = factory.GetDbContext();
+        dbContext.ChangeTracker.Clear();
+        Assert.That((await dbContext.Players.FindAsync(player.Id))?.Name, Is.EqualTo("Updated Name"));
+    }
+}

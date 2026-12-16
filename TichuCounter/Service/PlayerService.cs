@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TichuCounter.Data;
 using TichuCounter.Model;
 using TichuCounter.Model.Dto;
@@ -14,10 +15,11 @@ public class PlayerService : IPlayerService
         _dbContext = dbContext;
     }
 
-    public async Task<PlayerDto> GetById(Guid id)
+    public async Task<PlayerWithGroupsDto> GetById(Guid id)
     {
-        var player = await _dbContext.Players.FindAsync(id) ?? throw ErrorResponseException.NotFound(id, "Player");
-        return ObjectMapper.ToPlayerDto(player);
+        var player = await _dbContext.Players.Include(p => p.Groups).FirstOrDefaultAsync(p => p.Id == id) ??
+                     throw ErrorResponseException.NotFound(id, "Player");
+        return ObjectMapper.ToPlayerWithGroupsDto(player);
     }
 
     public async Task<PlayerDto> AddOrUpdate(PlayerAddOrUpdateDto dto)

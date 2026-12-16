@@ -4,6 +4,6 @@ namespace TichuCounter.Service;
 
 public interface IPlayerService
 {
-    Task<PlayerDto> GetById(Guid id);
+    Task<PlayerWithGroupsDto> GetById(Guid id);
     Task<PlayerDto> AddOrUpdate(PlayerAddOrUpdateDto dto);
 }
