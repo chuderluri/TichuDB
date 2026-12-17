@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using TichuCounter.Middleware;
+using TichuCounter.Service;
 using TichuCounter.Util;
 
 namespace TichuCounter;
@@ -23,7 +25,11 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         // Controllers
-        services.AddControllers()
+        services.AddControllers(o =>
+                {
+                    o.Filters.Add<ErrorResponseExceptionFilter>();
+                }
+            )
             .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
             .AddOData(ODataSetup.Action());
 
@@ -36,6 +42,9 @@ public class Startup
         // Util
         services.AddScoped<IAuditNameProvider, AuditNameProvider>();
         services.AddSingleton(TimeProvider.System);
+
+        // Services
+        services.AddScoped<IPlayerService, PlayerService>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

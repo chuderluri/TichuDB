@@ -5,7 +5,7 @@ namespace TichuCounterTest.TestUtil;
 
 public static class TestModelFactory
 {
-    private static readonly Fixture AutoFixture = new();
+    public static readonly Fixture AutoFixture = new();
 
     static TestModelFactory()
     {

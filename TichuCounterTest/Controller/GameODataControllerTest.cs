@@ -6,6 +6,8 @@ using TichuCounterTest.TestUtil;
 
 namespace TichuCounterTest.Controller;
 
+[TestFixture]
+[Parallelizable(ParallelScope.All)]
 public class GameODataControllerTest
 {
     private const int DbEntriesCount = 3;

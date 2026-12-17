@@ -10,7 +10,7 @@ namespace TichuCounterTest;
 [Parallelizable(ParallelScope.All)]
 public class StartupTest
 {
-   private static ServiceProvider _services = null!;
+    private static ServiceProvider _services = null!;
 
     [OneTimeSetUp]
     public static void OneTimeSetUp()
@@ -63,12 +63,12 @@ public class StartupTest
 
         // foreach (var consumer in typesInAssembly.Where(t => t.GetInterfaces().Contains(typeof(IConsumer))))
         // {
-            // yield return consumer;
+        // yield return consumer;
         // }
 
         // foreach (var job in typesInAssembly.Where(t => t.GetInterfaces().Contains(typeof(IJob))))
         // {
-            // yield return job;
+        // yield return job;
         // }
     }
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TichuCounter.Model.Entity;
@@ -5,6 +6,12 @@ namespace TichuCounter.Model.Entity;
 [Table("player_in_group")]
 public class PlayerInGroupEntity : BaseEntity
 {
+    [Column("id")]
+    [Key]
+    [Required]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public new Guid Id { get; set; }
+
     [Column("player_id")]
     public Guid PlayerId { get; set; }
 
