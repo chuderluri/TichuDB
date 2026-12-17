@@ -105,6 +105,44 @@ public class PlayerServiceTest
 
     #endregion
 
+    #region Delete
+
+    [Test]
+    public async Task Delete_RemovesPlayer_WhenItExists()
+    {
+        // Arrange
+        await using var dbContext = InMemoryDbContext.Create();
+        var service = CreateService(dbContext);
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Player" };
+        await dbContext.Players.AddAsync(player);
+        await dbContext.SaveChangesAsync();
+
+        // Act
+        await service.Delete(player.Id);
+
+        // Assert
+        dbContext.ChangeTracker.Clear();
+        Assert.That(await dbContext.Players.FindAsync(player.Id), Is.Null);
+    }
+
+    [Test]
+    public async Task Delete_DoesNotThrow_WhenPlayerDoesNotExist()
+    {
+        // Arrange
+        await using var dbContext = InMemoryDbContext.Create();
+        var service = CreateService(dbContext);
+        var id = Guid.NewGuid();
+
+        // Act
+        await service.Delete(id);
+        await service.Delete(id);
+
+        // Assert
+        Assert.That(await dbContext.Players.FindAsync(id), Is.Null);
+    }
+
+    #endregion
+
     private static PlayerService CreateService(TichuCounterDbContext? dbContext = null)
     {
         return new PlayerService(dbContext ?? InMemoryDbContext.Create());

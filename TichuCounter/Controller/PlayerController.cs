@@ -28,4 +28,11 @@ public class PlayerController : ControllerBase
     {
         return Ok(await _playerService.AddOrUpdate(dto));
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        await _playerService.Delete(id);
+        return NoContent();
+    }
 }

@@ -130,4 +130,44 @@ public class PlayerControllerTest
         dbContext.ChangeTracker.Clear();
         Assert.That((await dbContext.Players.FindAsync(player.Id))?.Name, Is.EqualTo("Updated Name"));
     }
+
+    [Test]
+    public async Task Delete_ReturnsNoContent_AndIsIdempotent()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Player" };
+        await factory.GetDbContext().Players.AddAsync(player);
+        await factory.GetDbContext().SaveChangesAsync();
+        var httpClient = factory.CreateClient();
+
+        // Act
+        var firstResponse = await httpClient.DeleteAsync($"{TichuCounterConstant.Player}/{player.Id}");
+        var secondResponse = await httpClient.DeleteAsync($"{TichuCounterConstant.Player}/{player.Id}");
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(firstResponse.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That(secondResponse.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+        }
+
+        var dbContext = factory.GetDbContext();
+        dbContext.ChangeTracker.Clear();
+        Assert.That(await dbContext.Players.FindAsync(player.Id), Is.Null);
+    }
+
+    [Test]
+    public async Task Delete_ReturnsNoContent_WhenPlayerDoesNotExist()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var httpClient = factory.CreateClient();
+
+        // Act
+        var response = await httpClient.DeleteAsync($"{TichuCounterConstant.Player}/{Guid.NewGuid()}");
+
+        // Assert
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+    }
 }

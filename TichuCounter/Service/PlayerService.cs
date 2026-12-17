@@ -38,4 +38,16 @@ public class PlayerService : IPlayerService
         await _dbContext.SaveChangesAsync();
         return ObjectMapper.ToPlayerDto(player);
     }
+
+    public async Task Delete(Guid id)
+    {
+        var player = await _dbContext.Players.FindAsync(id);
+        if (player is null)
+        {
+            return;
+        }
+
+        _dbContext.Players.Remove(player);
+        await _dbContext.SaveChangesAsync();
+    }
 }
