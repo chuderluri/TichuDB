@@ -19,6 +19,7 @@
     <PackageReference Include="NLog.Web.AspNetCore"/>
     <PackageReference Include="Microting.EntityFrameworkCore.MySql"/>
     <PackageReference Include="Riok.Mapperly" ExcludeAssets="runtime" PrivateAssets="all"/>
+    <PackageReference Include="Swashbuckle.AspNetCore"/>
   </ItemGroup>
 
 </Project>

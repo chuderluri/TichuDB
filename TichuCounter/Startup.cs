@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi;
 using TichuCounter.Middleware;
 using TichuCounter.Service;
 using TichuCounter.Util;
@@ -45,6 +47,9 @@ public class Startup
 
         // Services
         services.AddScoped<IPlayerService, PlayerService>();
+
+        // Dev
+        ConfigureSwagger(services);
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -61,6 +66,33 @@ public class Startup
             {
                 endpoints.MapGet("/", () => "Tichu Counter");
                 endpoints.MapControllers();
+            }
+        );
+
+        app.UseSwagger();
+        app.UseSwaggerUI();
+    }
+
+    private static void ConfigureSwagger(IServiceCollection services)
+    {
+        services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc(
+                    "v1",
+                    new OpenApiInfo
+                    {
+                        Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(),
+                        Title = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyTitleAttribute>()?.Title,
+                        Description = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description,
+                        Contact = new OpenApiContact
+                        {
+                            Name = "CervelatDev",
+                            Email = "",
+                        }
+                    }
+                );
+
+                options.OperationFilter<ODataOperationFilter>();
             }
         );
     }
