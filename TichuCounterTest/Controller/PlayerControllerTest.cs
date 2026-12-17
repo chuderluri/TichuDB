@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AutoFixture;
@@ -46,6 +47,30 @@ public class PlayerControllerTest
             Assert.That(jsonNode?["groups"]?.AsArray(), Has.Count.EqualTo(3));
             Assert.That(jsonNode?["groups"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![0].Id));
             Assert.That(jsonNode?["groups"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![0].Name));
+        }
+    }
+
+    [Test]
+    public async Task GetById_ReturnsNotFound_WhenNotExists()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var httpClient = factory.CreateClient();
+        var id = Guid.NewGuid();
+
+        // Act
+        var response = await httpClient.GetAsync($"{TichuCounterConstant.Player}/{id}");
+
+        // Assert
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        var responseBody = await response.Content.ReadAsStringAsync();
+        var jsonNode = JsonNode.Parse(responseBody);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(jsonNode?["title"]?.GetValue<string>(), Is.EqualTo("Not Found"), responseBody);
+            Assert.That(jsonNode?["status"]?.GetValue<int>(), Is.EqualTo(404), responseBody);
+            Assert.That(jsonNode?["detail"]?.GetValue<string>(), Is.EqualTo($"No Player found for Id '{id}'"), responseBody);
+            Assert.That(jsonNode?["customErrorCode"]?.GetValue<string>(), Is.EqualTo($"NOT_FOUND"), responseBody);
         }
     }
 

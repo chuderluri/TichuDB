@@ -19,6 +19,6 @@ public class ErrorResponseException : Exception
 
     public static ErrorResponseException NotFound(Guid id, string objectName)
     {
-        return new ErrorResponseException("Not Found", $"No {objectName} found for Id {id}", (int) HttpStatusCode.NotFound, "NOT_FOUND");
+        return new ErrorResponseException("Not Found", $"No {objectName} found for Id '{id}'", (int) HttpStatusCode.NotFound, "NOT_FOUND");
     }
 }

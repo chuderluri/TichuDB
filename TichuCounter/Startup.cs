@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using TichuCounter.Middleware;
 using TichuCounter.Service;
 using TichuCounter.Util;
 
@@ -24,7 +25,11 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         // Controllers
-        services.AddControllers()
+        services.AddControllers(o =>
+                {
+                    o.Filters.Add<ErrorResponseExceptionFilter>();
+                }
+            )
             .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
             .AddOData(ODataSetup.Action());
 
