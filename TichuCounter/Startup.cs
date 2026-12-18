@@ -30,6 +30,7 @@ public class Startup
         services.AddControllers(o =>
                 {
                     o.Filters.Add<ErrorResponseExceptionFilter>();
+                    o.Filters.Add<DbUpdateExceptionFilter>();
                 }
             )
             .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
