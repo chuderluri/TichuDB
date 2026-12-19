@@ -47,6 +47,7 @@ public class Startup
         services.AddSingleton(TimeProvider.System);
 
         // Services
+        services.AddScoped<IGroupService, GroupService>();
         services.AddScoped<IPlayerService, PlayerService>();
 
         // Dev
