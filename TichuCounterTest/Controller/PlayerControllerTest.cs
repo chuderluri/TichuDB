@@ -47,6 +47,10 @@ public class PlayerControllerTest
             Assert.That(jsonNode?["groups"]?.AsArray(), Has.Count.EqualTo(3));
             Assert.That(jsonNode?["groups"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![0].Id));
             Assert.That(jsonNode?["groups"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![0].Name));
+            Assert.That(jsonNode?["groups"]?[1]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![1].Id));
+            Assert.That(jsonNode?["groups"]?[1]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![1].Name));
+            Assert.That(jsonNode?["groups"]?[2]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![2].Id));
+            Assert.That(jsonNode?["groups"]?[2]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![2].Name));
         }
     }
 

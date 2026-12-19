@@ -15,13 +15,14 @@ public class PlayerServiceTest
     #region GetById
 
     [Test]
-    public async Task GetById_ReturnsPlayer_WhenItExists()
+    public async Task GetById_ReturnsPlayerWithGroups_WhenItExists()
     {
         // Arrange
         await using var dbContext = InMemoryDbContext.Create();
         var service = CreateService(dbContext);
 
-        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Player" };
+        var group = new GroupEntity { Id = Guid.NewGuid(), Name = "Group" };
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Player", Groups = [group] };
         await dbContext.Players.AddAsync(player);
         await dbContext.SaveChangesAsync();
 
@@ -29,8 +30,13 @@ public class PlayerServiceTest
         var result = await service.GetById(player.Id);
 
         // Assert
-        Assert.That(result, Is.Not.Null);
-        result.Should().BeEquivalentTo(player, cfg => cfg.Excluding(x => x.PlayerInGroups));
+        result.Should().BeEquivalentTo(
+            player,
+            cfg => cfg
+                .Excluding(x => x.PlayerInGroups)
+                .For(x => x.Groups).Exclude(x => x.Players)
+                .For(x => x.Groups).Exclude(x => x.PlayerInGroups)
+        );
         player.Should().BeEquivalentTo(result);
     }
 
@@ -39,12 +45,19 @@ public class PlayerServiceTest
     {
         // Arrange
         var service = CreateService();
+        var id = Guid.NewGuid();
 
         // Act
         // Assert
-        var ex = await Assert.ThrowsAsync<ErrorResponseException>(() => service.GetById(Guid.NewGuid()));
+        var ex = await Assert.ThrowsAsync<ErrorResponseException>(() => service.GetById(id));
         Assert.That(ex, Is.Not.Null);
-        Assert.That(ex.Title, Is.EqualTo("Not Found"));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ex.Title, Is.EqualTo("Not Found"));
+            Assert.That(ex.Detail, Is.EqualTo($"No Player found for Id '{id}'"));
+            Assert.That(ex.StatusCode, Is.EqualTo(404));
+            Assert.That(ex.CustomErrorCode, Is.EqualTo("NOT_FOUND"));
+        }
     }
 
     #endregion

@@ -18,7 +18,7 @@ public class PlayerController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<PlayerDto>> GetById(Guid id)
+    public async Task<ActionResult<PlayerWithGroupsDto>> GetById(Guid id)
     {
         return Ok(await _playerService.GetById(id));
     }
