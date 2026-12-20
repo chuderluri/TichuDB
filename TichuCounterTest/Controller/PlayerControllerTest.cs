@@ -13,6 +13,8 @@ namespace TichuCounterTest.Controller;
 [Parallelizable(ParallelScope.All)]
 public class PlayerControllerTest
 {
+    #region GetById
+
     [Test]
     public async Task GetById_ReturnsPlayer_WhenItExists()
     {
@@ -77,6 +79,10 @@ public class PlayerControllerTest
             Assert.That(jsonNode?["customErrorCode"]?.GetValue<string>(), Is.EqualTo($"NOT_FOUND"), responseBody);
         }
     }
+
+    #endregion
+
+    #region AddOrUpdate
 
     [Test]
     public async Task AddOrUpdate_CreatesPlayer_WhenItDoesNotExist()
@@ -157,6 +163,55 @@ public class PlayerControllerTest
     }
 
     [Test]
+    public async Task AddOrUpdate_ReturnsBadRequest_WhenCreatingPlayerWithEmptyName()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var httpClient = factory.CreateClient();
+        var id = Guid.NewGuid();
+
+        // Act
+        var response = await httpClient.PostAsync(
+            TichuCounterConstant.Player,
+            CreateJsonContent($$"""{"id":"{{id}}","name":""}""")
+        );
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(await factory.GetDbContext().Players.FindAsync(id), Is.Null);
+        }
+    }
+
+    [Test]
+    public async Task AddOrUpdate_ReturnsBadRequest_WhenUpdatingPlayerWithEmptyName()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Existing Name" };
+        await factory.GetDbContext().Players.AddAsync(player);
+        await factory.GetDbContext().SaveChangesAsync();
+        var httpClient = factory.CreateClient();
+
+        // Act
+        var response = await httpClient.PostAsync(
+            TichuCounterConstant.Player,
+            CreateJsonContent($$"""{"id":"{{player.Id}}","name":""}""")
+        );
+
+        // Assert
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        var dbContext = factory.GetDbContext();
+        dbContext.ChangeTracker.Clear();
+        Assert.That((await dbContext.Players.FindAsync(player.Id))?.Name, Is.EqualTo("Existing Name"));
+    }
+
+    #endregion
+
+    #region Delete
+
+    [Test]
     public async Task Delete_ReturnsNoContent_AndIsIdempotent()
     {
         // Arrange
@@ -195,4 +250,6 @@ public class PlayerControllerTest
         // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
     }
+
+    #endregion
 }
