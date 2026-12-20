@@ -24,7 +24,7 @@ public class GroupController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<GroupDto>> AddOrUpdate([FromBody] GroupAddOrUpdateDto dto)
+    public async Task<ActionResult<GroupWithPlayersDto>> AddOrUpdate([FromBody] GroupAddOrUpdateDto dto)
     {
         return Ok(await _groupService.AddOrUpdate(dto));
     }

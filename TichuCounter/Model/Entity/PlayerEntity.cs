@@ -10,6 +10,6 @@ public class PlayerEntity : BaseEntity
     [MaxLength(255)]
     public string Name { get; set; } = "";
 
-    public List<PlayerInGroupEntity>? PlayerInGroups { get; set; }
-    public List<GroupEntity>? Groups { get; set; }
+    public List<PlayerInGroupEntity> PlayerInGroups { get; set; } = [];
+    public List<GroupEntity> Groups { get; set; } = [];
 }

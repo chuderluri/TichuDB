@@ -45,12 +45,12 @@ public class PlayerControllerTest
             Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo(player.Name));
             Assert.That(jsonNode?["groups"]?.GetValueKind(), Is.EqualTo(JsonValueKind.Array));
             Assert.That(jsonNode?["groups"]?.AsArray(), Has.Count.EqualTo(3));
-            Assert.That(jsonNode?["groups"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![0].Id));
-            Assert.That(jsonNode?["groups"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![0].Name));
-            Assert.That(jsonNode?["groups"]?[1]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![1].Id));
-            Assert.That(jsonNode?["groups"]?[1]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![1].Name));
-            Assert.That(jsonNode?["groups"]?[2]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups![2].Id));
-            Assert.That(jsonNode?["groups"]?[2]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups![2].Name));
+            Assert.That(jsonNode?["groups"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups[0].Id));
+            Assert.That(jsonNode?["groups"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups[0].Name));
+            Assert.That(jsonNode?["groups"]?[1]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups[1].Id));
+            Assert.That(jsonNode?["groups"]?[1]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups[1].Name));
+            Assert.That(jsonNode?["groups"]?[2]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups[2].Id));
+            Assert.That(jsonNode?["groups"]?[2]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups[2].Name));
         }
     }
 
@@ -100,6 +100,15 @@ public class PlayerControllerTest
         {
             Assert.That(jsonNode?["id"]?.GetValue<Guid>(), Is.EqualTo(id));
             Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo("New Player"));
+            Assert.That(jsonNode?["created"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["created"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["createdBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["updated"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["updated"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["updatedBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["rowVersion"]?.GetValue<int>(), Is.Not.Null);
+            Assert.That(jsonNode?["groups"]?.GetValueKind(), Is.EqualTo(JsonValueKind.Array));
+            Assert.That(jsonNode?["groups"]?.AsArray(), Is.Empty);
             Assert.That(await factory.GetDbContext().Players.FindAsync(id), Is.Not.Null);
         }
     }
@@ -109,7 +118,8 @@ public class PlayerControllerTest
     {
         // Arrange
         var factory = TestingWebApplicationFactory.CreateInstance();
-        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Old Name" };
+        var group = new GroupEntity { Id = Guid.NewGuid(), Name = "Group" };
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Old Name", Groups = [group] };
         await factory.GetDbContext().Players.AddAsync(player);
         await factory.GetDbContext().SaveChangesAsync();
         var httpClient = factory.CreateClient();
@@ -128,6 +138,17 @@ public class PlayerControllerTest
         {
             Assert.That(jsonNode?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Id));
             Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo("Updated Name"));
+            Assert.That(jsonNode?["created"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["created"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["createdBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["updated"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["updated"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["updatedBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["rowVersion"]?.GetValue<int>(), Is.Not.Null);
+            Assert.That(jsonNode?["groups"]?.GetValueKind(), Is.EqualTo(JsonValueKind.Array));
+            Assert.That(jsonNode?["groups"]?.AsArray(), Has.Count.EqualTo(1));
+            Assert.That(jsonNode?["groups"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(player.Groups[0].Id));
+            Assert.That(jsonNode?["groups"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(player.Groups[0].Name));
         }
 
         var dbContext = factory.GetDbContext();

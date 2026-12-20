@@ -24,7 +24,7 @@ public class PlayerController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<PlayerDto>> AddOrUpdate([FromBody] PlayerAddOrUpdateDto dto)
+    public async Task<ActionResult<PlayerWithGroupsDto>> AddOrUpdate([FromBody] PlayerAddOrUpdateDto dto)
     {
         return Ok(await _playerService.AddOrUpdate(dto));
     }

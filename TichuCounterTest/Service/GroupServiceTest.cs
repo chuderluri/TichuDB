@@ -82,6 +82,7 @@ public class GroupServiceTest
             Assert.That(storedGroup, Is.Not.Null);
             Assert.That(result.Id, Is.EqualTo(dto.Id));
             Assert.That(result.Name, Is.EqualTo(dto.Name));
+            Assert.That(result.Players, Is.Not.Null.And.Empty);
             Assert.That(result.RowVersion, Is.EqualTo(1));
         }
     }
@@ -92,7 +93,8 @@ public class GroupServiceTest
         // Arrange
         await using var dbContext = InMemoryDbContext.Create();
         var service = CreateService(dbContext);
-        var group = new GroupEntity { Id = Guid.NewGuid(), Name = "Old Name" };
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Player" };
+        var group = new GroupEntity { Id = Guid.NewGuid(), Name = "Old Name", Players = [player] };
         await dbContext.Groups.AddAsync(group);
         await dbContext.SaveChangesAsync();
         var created = group.Created;
@@ -109,8 +111,15 @@ public class GroupServiceTest
             Assert.That(result.Name, Is.EqualTo(dto.Name));
             Assert.That(result.Created, Is.EqualTo(created));
             Assert.That(result.CreatedBy, Is.EqualTo(createdBy));
+            Assert.That(result.Players, Is.Not.Null.And.Length.EqualTo(1));
             Assert.That(result.RowVersion, Is.EqualTo(rowVersion + 1));
             Assert.That(group.Name, Is.EqualTo(dto.Name));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Players[0].Id, Is.EqualTo(player.Id));
+            Assert.That(result.Players[0].Name, Is.EqualTo(player.Name));
         }
     }
 

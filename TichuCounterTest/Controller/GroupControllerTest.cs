@@ -40,17 +40,18 @@ public class GroupControllerTest
             Assert.That(jsonNode?["created"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
             Assert.That(jsonNode?["created"]?.GetValue<DateTimeOffset>(), Is.EqualTo(group.Created));
             Assert.That(jsonNode?["createdBy"]?.GetValue<string>(), Is.EqualTo(group.CreatedBy));
+            Assert.That(jsonNode?["updated"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
             Assert.That(jsonNode?["updated"]?.GetValue<DateTimeOffset>(), Is.EqualTo(group.Updated));
             Assert.That(jsonNode?["updatedBy"]?.GetValue<string>(), Is.EqualTo(group.UpdatedBy));
             Assert.That(jsonNode?["rowVersion"]?.GetValue<int>(), Is.EqualTo(group.RowVersion));
             Assert.That(jsonNode?["players"]?.GetValueKind(), Is.EqualTo(JsonValueKind.Array));
             Assert.That(jsonNode?["players"]?.AsArray(), Has.Count.EqualTo(3));
-            Assert.That(jsonNode?["players"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Players![0].Id));
-            Assert.That(jsonNode?["players"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(group.Players![0].Name));
-            Assert.That(jsonNode?["players"]?[1]?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Players![1].Id));
-            Assert.That(jsonNode?["players"]?[1]?["name"]?.GetValue<string>(), Is.EqualTo(group.Players![1].Name));
-            Assert.That(jsonNode?["players"]?[2]?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Players![2].Id));
-            Assert.That(jsonNode?["players"]?[2]?["name"]?.GetValue<string>(), Is.EqualTo(group.Players![2].Name));
+            Assert.That(jsonNode?["players"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Players[0].Id));
+            Assert.That(jsonNode?["players"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(group.Players[0].Name));
+            Assert.That(jsonNode?["players"]?[1]?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Players[1].Id));
+            Assert.That(jsonNode?["players"]?[1]?["name"]?.GetValue<string>(), Is.EqualTo(group.Players[1].Name));
+            Assert.That(jsonNode?["players"]?[2]?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Players[2].Id));
+            Assert.That(jsonNode?["players"]?[2]?["name"]?.GetValue<string>(), Is.EqualTo(group.Players[2].Name));
         }
     }
 
@@ -100,6 +101,15 @@ public class GroupControllerTest
         {
             Assert.That(jsonNode?["id"]?.GetValue<Guid>(), Is.EqualTo(id));
             Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo("New Group"));
+            Assert.That(jsonNode?["created"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["created"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["createdBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["updated"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["updated"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["updatedBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["rowVersion"]?.GetValue<int>(), Is.Not.Null);
+            Assert.That(jsonNode?["players"]?.GetValueKind(), Is.EqualTo(JsonValueKind.Array));
+            Assert.That(jsonNode?["players"]?.AsArray(), Is.Empty);
             Assert.That(await factory.GetDbContext().Groups.FindAsync(id), Is.Not.Null);
         }
     }
@@ -109,7 +119,8 @@ public class GroupControllerTest
     {
         // Arrange
         var factory = TestingWebApplicationFactory.CreateInstance();
-        var group = new GroupEntity { Id = Guid.NewGuid(), Name = "Old Name" };
+        var player = new PlayerEntity { Id = Guid.NewGuid(), Name = "Player Name" };
+        var group = new GroupEntity { Id = Guid.NewGuid(), Name = "Old Name", Players = [player] };
         await factory.GetDbContext().Groups.AddAsync(group);
         await factory.GetDbContext().SaveChangesAsync();
         var httpClient = factory.CreateClient();
@@ -128,6 +139,17 @@ public class GroupControllerTest
         {
             Assert.That(jsonNode?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Id));
             Assert.That(jsonNode?["name"]?.GetValue<string>(), Is.EqualTo("Updated Name"));
+            Assert.That(jsonNode?["created"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["created"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["createdBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["updated"]?.GetValue<string>(), Does.Match(ExpectedDateTimeFormat));
+            Assert.That(jsonNode?["updated"]?.GetValue<DateTimeOffset>(), Is.Not.Null);
+            Assert.That(jsonNode?["updatedBy"]?.GetValue<string>(), Is.Not.Null);
+            Assert.That(jsonNode?["rowVersion"]?.GetValue<int>(), Is.Not.Null);
+            Assert.That(jsonNode?["players"]?.GetValueKind(), Is.EqualTo(JsonValueKind.Array));
+            Assert.That(jsonNode?["players"]?.AsArray(), Has.Count.EqualTo(1));
+            Assert.That(jsonNode?["players"]?[0]?["id"]?.GetValue<Guid>(), Is.EqualTo(group.Players[0].Id));
+            Assert.That(jsonNode?["players"]?[0]?["name"]?.GetValue<string>(), Is.EqualTo(group.Players[0].Name));
         }
 
         var dbContext = factory.GetDbContext();
