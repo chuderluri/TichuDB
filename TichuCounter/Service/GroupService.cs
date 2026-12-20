@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using TichuCounter.Data;
 using TichuCounter.Model;
 using TichuCounter.Model.Dto;
+using TichuCounter.Model.Entity;
 using TichuCounter.Model.Mapper;
 
 namespace TichuCounter.Service;
@@ -9,22 +11,23 @@ namespace TichuCounter.Service;
 public class GroupService : IGroupService
 {
     private readonly TichuCounterDbContext _dbContext;
+    private readonly IIncludableQueryable<GroupEntity, List<PlayerEntity>?> _groups;
 
     public GroupService(TichuCounterDbContext dbContext)
     {
         _dbContext = dbContext;
+        _groups = _dbContext.Groups.Include(g => g.Players);
     }
 
     public async Task<GroupWithPlayersDto> GetById(Guid id)
     {
-        var group = await _dbContext.Groups.Include(g => g.Players).FirstOrDefaultAsync(g => g.Id == id) ??
-                    throw ErrorResponseException.NotFound(id, "Group");
+        var group = await _groups.FirstOrDefaultAsync(g => g.Id == id) ?? throw ErrorResponseException.NotFound(id, "Group");
         return ObjectMapper.ToGroupWithPlayersDto(group);
     }
 
-    public async Task<GroupDto> AddOrUpdate(GroupAddOrUpdateDto dto)
+    public async Task<GroupWithPlayersDto> AddOrUpdate(GroupAddOrUpdateDto dto)
     {
-        var group = await _dbContext.Groups.FindAsync(dto.Id);
+        var group = await _groups.FirstOrDefaultAsync(g => g.Id == dto.Id);
         if (group is null)
         {
             group = ObjectMapper.ToGroupEntity(dto);
@@ -36,7 +39,7 @@ public class GroupService : IGroupService
         }
 
         await _dbContext.SaveChangesAsync();
-        return ObjectMapper.ToGroupDto(group);
+        return ObjectMapper.ToGroupWithPlayersDto(group);
     }
 
     public async Task Delete(Guid id)

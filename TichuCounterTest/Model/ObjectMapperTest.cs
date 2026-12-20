@@ -75,6 +75,7 @@ public class ObjectMapperTest
                 .Excluding(x => x.RowVersion)
         );
         entity.Should().BeEquivalentTo(dto);
+        Assert.That(entity.Players, Is.Not.Null.And.Empty);
     }
 
     #endregion
