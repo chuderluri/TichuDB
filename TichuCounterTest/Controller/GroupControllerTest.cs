@@ -13,6 +13,8 @@ namespace TichuCounterTest.Controller;
 [Parallelizable(ParallelScope.All)]
 public class GroupControllerTest
 {
+    #region GetById
+
     [Test]
     public async Task GetById_ReturnsGroupWithPlayers_WhenItExists()
     {
@@ -78,6 +80,10 @@ public class GroupControllerTest
             Assert.That(jsonNode?["customErrorCode"]?.GetValue<string>(), Is.EqualTo("NOT_FOUND"), responseBody);
         }
     }
+
+    #endregion
+
+    #region AddOrUpdate
 
     [Test]
     public async Task AddOrUpdate_CreatesGroup_WhenItDoesNotExist()
@@ -158,6 +164,55 @@ public class GroupControllerTest
     }
 
     [Test]
+    public async Task AddOrUpdate_ReturnsBadRequest_WhenCreatingGroupWithEmptyName()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var httpClient = factory.CreateClient();
+        var id = Guid.NewGuid();
+
+        // Act
+        var response = await httpClient.PostAsync(
+            TichuCounterConstant.Group,
+            CreateJsonContent($$"""{"id":"{{id}}","name":""}""")
+        );
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(await factory.GetDbContext().Groups.FindAsync(id), Is.Null);
+        }
+    }
+
+    [Test]
+    public async Task AddOrUpdate_ReturnsBadRequest_WhenUpdatingGroupWithEmptyName()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var group = new GroupEntity { Id = Guid.NewGuid(), Name = "Existing Name" };
+        await factory.GetDbContext().Groups.AddAsync(group);
+        await factory.GetDbContext().SaveChangesAsync();
+        var httpClient = factory.CreateClient();
+
+        // Act
+        var response = await httpClient.PostAsync(
+            TichuCounterConstant.Group,
+            CreateJsonContent($$"""{"id":"{{group.Id}}","name":""}""")
+        );
+
+        // Assert
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        var dbContext = factory.GetDbContext();
+        dbContext.ChangeTracker.Clear();
+        Assert.That((await dbContext.Groups.FindAsync(group.Id))?.Name, Is.EqualTo("Existing Name"));
+    }
+
+    #endregion
+
+    #region Delete
+
+    [Test]
     public async Task Delete_ReturnsNoContent_AndIsIdempotent()
     {
         // Arrange
@@ -182,4 +237,20 @@ public class GroupControllerTest
         dbContext.ChangeTracker.Clear();
         Assert.That(await dbContext.Groups.FindAsync(group.Id), Is.Null);
     }
+
+    [Test]
+    public async Task Delete_ReturnsNoContent_WhenGroupDoesNotExist()
+    {
+        // Arrange
+        var factory = TestingWebApplicationFactory.CreateInstance();
+        var httpClient = factory.CreateClient();
+
+        // Act
+        var response = await httpClient.DeleteAsync($"{TichuCounterConstant.Group}/{Guid.NewGuid()}");
+
+        // Assert
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+    }
+
+    #endregion
 }
